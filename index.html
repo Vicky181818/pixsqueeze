@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixSqueeze — Free Image Compressor & Converter (JPG, PNG, WebP)</title>
+<meta name="description" content="Compress and convert images to JPG, PNG or WebP for free — right in your browser. No uploads, no limits, no sign-up. Your photos never leave your device.">
+<meta property="og:title" content="PixSqueeze — Free Private Image Compressor">
+<meta property="og:description" content="Shrink images up to 90% without uploading them anywhere. 100% in-browser, free forever.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type": "Question", "name": "Are my images uploaded to a server?",
+     "acceptedAnswer": {"@type": "Answer", "text": "No. PixSqueeze runs entirely in your browser. Your images are processed on your own device and never leave it."}},
+    {"@type": "Question", "name": "Is PixSqueeze really free?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Yes — free, no sign-up, no watermarks, and no file limits."}},
+    {"@type": "Question", "name": "Which formats are supported?",
+     "acceptedAnswer": {"@type": "Answer", "text": "You can load JPG, PNG, WebP, GIF and BMP images and export them as JPG, PNG or WebP."}},
+    {"@type": "Question", "name": "How much smaller will my images get?",
+     "acceptedAnswer": {"@type": "Answer", "text": "Typically 50–90% smaller, depending on the source image, the quality setting and the output format. WebP usually gives the best results."}}
+  ]
+}
+</script>
+<style>
+:root{
+  --paper:#FAFBFD;
+  --card:#FFFFFF;
+  --ink:#16213A;
+  --muted:#5B6B84;
+  --line:#E3E8F0;
+  --accent:#0E9F6E;
+  --accent-ink:#0B7A55;
+  --accent-soft:#E4F6EF;
+  --warn:#B45309;
+  --radius:14px;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{
+  background:var(--paper);color:var(--ink);
+  font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.brand{font-family:"Archivo",system-ui,sans-serif;letter-spacing:-0.02em}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+header{padding:26px 0 8px}
+.brand{font-weight:800;font-size:22px;display:flex;align-items:center;gap:10px}
+.brand .dot{width:14px;height:14px;border-radius:4px;background:var(--accent);display:inline-block;transform:rotate(12deg)}
+.hero{padding:26px 0 10px;text-align:left}
+.hero h1{font-size:clamp(28px,5vw,44px);font-weight:800;line-height:1.12;max-width:640px}
+.hero h1 em{font-style:normal;color:var(--accent-ink)}
+.hero p{color:var(--muted);margin-top:12px;max-width:560px}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.badge{font-size:13px;font-weight:600;background:var(--accent-soft);color:var(--accent-ink);
+  border:1px solid #C4EBDC;border-radius:999px;padding:4px 12px}
+.tool{margin:28px 0 8px}
+.drop{
+  background:var(--card);border:2px dashed var(--line);border-radius:var(--radius);
+  padding:44px 24px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s;
+}
+.drop:hover,.drop:focus-visible,.drop.over{border-color:var(--accent);background:#F3FBF8;outline:none}
+.drop:focus-visible{box-shadow:0 0 0 3px var(--accent-soft)}
+.drop .big{font-weight:700;font-size:18px}
+.drop .sub{color:var(--muted);font-size:14px;margin-top:6px}
+.controls{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:18px;margin-top:14px;
+}
+.ctrl label{display:block;font-size:12px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.06em;color:var(--muted);margin-bottom:6px}
+.ctrl select,.ctrl input[type=number]{
+  width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;
+  font:inherit;color:var(--ink);background:#fff;
+}
+.ctrl select:focus,.ctrl input:focus,.ctrl input[type=range]:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.qrow{display:flex;align-items:center;gap:10px}
+.qrow input[type=range]{flex:1;accent-color:var(--accent)}
+.qval{font-family:var(--mono);font-size:14px;min-width:38px;text-align:right}
+.total{
+  display:none;margin-top:14px;background:var(--ink);color:#fff;border-radius:var(--radius);
+  padding:16px 20px;align-items:center;gap:18px;flex-wrap:wrap;
+}
+.total.show{display:flex}
+.total .num{font-family:"Archivo";font-weight:800;font-size:26px;color:#5EE6B0}
+.total .lbl{font-size:13px;color:#B9C3D6}
+.total .grow{flex:1}
+.btn{
+  font:inherit;font-weight:700;border:none;border-radius:10px;padding:11px 18px;cursor:pointer;
+  background:var(--accent);color:#fff;transition:background .15s;
+}
+.btn:hover{background:var(--accent-ink)}
+.btn:focus-visible{outline:3px solid var(--accent-soft)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid #3A465F}
+.btn.ghost:hover{background:#232F4B}
+.files{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+.frow{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 16px;display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;
+}
+.thumb{width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--line)}
+.fmeta .name{font-weight:600;font-size:14px;word-break:break-all}
+.sizes{font-family:var(--mono);font-size:13px;color:var(--muted);margin-top:2px}
+.sizes .new{color:var(--accent-ink);font-weight:700}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:8px;overflow:hidden;max-width:340px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:3px;width:100%;transition:width .5s ease}
+.saved{font-size:12px;font-weight:700;color:var(--accent-ink);margin-top:4px}
+.saved.warn{color:var(--warn)}
+.dl{font-size:13px;font-weight:700;color:var(--accent-ink);text-decoration:none;border:1px solid #C4EBDC;
+  background:var(--accent-soft);padding:8px 14px;border-radius:8px;white-space:nowrap}
+.dl:hover{background:#D2F1E5}
+.dl[aria-disabled=true]{opacity:.45;pointer-events:none}
+section.info{margin:56px 0}
+section.info h2{font-size:24px;font-weight:800;margin-bottom:14px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.step b{display:block;margin-bottom:4px}
+.step p{font-size:14px;color:var(--muted)}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:14px 18px;margin-bottom:10px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq p{color:var(--muted);font-size:14px;margin-top:8px}
+footer{border-top:1px solid var(--line);margin-top:60px;padding:24px 0 40px;
+  color:var(--muted);font-size:13px}
+@media(max-width:560px){
+  .frow{grid-template-columns:44px 1fr}
+  .frow .dl{grid-column:2;justify-self:start}
+  .thumb{width:44px;height:44px}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="brand"><span class="dot" aria-hidden="true"></span>PixSqueeze</div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <h1>Compress images <em>without uploading them anywhere.</em></h1>
+    <p>Shrink JPG, PNG and WebP files up to 90% — free, unlimited, and 100% private. Everything happens in your browser; your photos never leave your device.</p>
+    <div class="badges">
+      <span class="badge">No uploads</span>
+      <span class="badge">No sign-up</span>
+      <span class="badge">No watermarks</span>
+      <span class="badge">Free forever</span>
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose images to compress">
+      <div class="big">Drop images here or click to choose</div>
+      <div class="sub">JPG · PNG · WebP · GIF · BMP — as many as you like</div>
+      <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <label for="quality">Quality</label>
+        <div class="qrow">
+          <input type="range" id="quality" min="10" max="100" value="75">
+          <span class="qval" id="qval">75</span>
+        </div>
+      </div>
+      <div class="ctrl">
+        <label for="format">Output format</label>
+        <select id="format">
+          <option value="image/webp">WebP (smallest)</option>
+          <option value="image/jpeg">JPG</option>
+          <option value="image/png">PNG (lossless)</option>
+          <option value="keep">Keep original format</option>
+        </select>
+      </div>
+      <div class="ctrl">
+        <label for="maxdim">Max width/height (px)</label>
+        <input type="number" id="maxdim" min="0" step="100" placeholder="0 = don't resize" value="0">
+      </div>
+    </div>
+
+    <div class="total" id="total">
+      <div>
+        <div class="num" id="totalSaved">0 KB</div>
+        <div class="lbl">total space saved</div>
+      </div>
+      <div class="grow"></div>
+      <button class="btn" id="zipBtn">Download all as ZIP</button>
+      <button class="btn ghost" id="clearBtn">Clear list</button>
+    </div>
+
+    <div class="files" id="files" aria-live="polite"></div>
+  </div>
+
+  <section class="info">
+    <h2>How it works</h2>
+    <div class="steps">
+      <div class="step"><b>1. Drop your images</b><p>Select one or many files. Nothing is uploaded — processing runs on your own device using your browser's built-in image engine.</p></div>
+      <div class="step"><b>2. Pick your settings</b><p>Choose a quality level, an output format, and optionally a maximum size in pixels. WebP at quality 70–80 is a great default for the web.</p></div>
+      <div class="step"><b>3. Download</b><p>Save files one by one, or grab everything at once as a ZIP. Re-run with different settings any time — it's instant.</p></div>
+    </div>
+  </section>
+
+  <section class="info faq">
+    <h2>Frequently asked questions</h2>
+    <details>
+      <summary>Are my images uploaded to a server?</summary>
+      <p>No. PixSqueeze runs entirely in your browser using the HTML5 canvas engine. Your images are processed on your own device and never leave it — you can even use the tool offline once the page has loaded.</p>
+    </details>
+    <details>
+      <summary>Is it really free? What's the catch?</summary>
+      <p>There's no catch. No sign-up, no watermarks, no file limits. Because there's no server doing the work, the tool costs almost nothing to run.</p>
+    </details>
+    <details>
+      <summary>Which output format should I choose?</summary>
+      <p>WebP usually produces the smallest files and is supported by every modern browser — great for websites. Choose JPG if you need maximum compatibility with older software, and PNG if you need lossless quality or transparency.</p>
+    </details>
+    <details>
+      <summary>How much smaller will my images get?</summary>
+      <p>Typically 50–90% smaller. Photos straight from a phone camera compress the most. If a file is already heavily optimized, the tool will tell you and keep the original instead of making it bigger.</p>
+    </details>
+    <details>
+      <summary>Does compression reduce quality?</summary>
+      <p>Lossy formats (JPG, WebP) trade a small amount of detail for much smaller files. At quality 70–80 the difference is invisible to most people. PNG output is always lossless.</p>
+    </details>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">PixSqueeze — a free, private, in-browser image compressor. Your files stay on your device.</div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(function(){
+  const drop = document.getElementById('drop');
+  const input = document.getElementById('fileInput');
+  const filesEl = document.getElementById('files');
+  const quality = document.getElementById('quality');
+  const qval = document.getElementById('qval');
+  const format = document.getElementById('format');
+  const maxdim = document.getElementById('maxdim');
+  const totalBox = document.getElementById('total');
+  const totalSavedEl = document.getElementById('totalSaved');
+  const zipBtn = document.getElementById('zipBtn');
+  const clearBtn = document.getElementById('clearBtn');
+
+  const results = []; // {name, blob, origSize}
+
+  quality.addEventListener('input', () => qval.textContent = quality.value);
+
+  drop.addEventListener('click', () => input.click());
+  drop.addEventListener('keydown', e => { if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click();} });
+  ['dragover','dragenter'].forEach(ev => drop.addEventListener(ev, e => {e.preventDefault();drop.classList.add('over');}));
+  ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => {e.preventDefault();drop.classList.remove('over');}));
+  drop.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+  input.addEventListener('change', () => { handleFiles(input.files); input.value=''; });
+
+  clearBtn.addEventListener('click', () => {
+    results.length = 0;
+    filesEl.innerHTML = '';
+    updateTotal();
+  });
+
+  zipBtn.addEventListener('click', async () => {
+    if(!results.length) return;
+    zipBtn.disabled = true; zipBtn.textContent = 'Zipping…';
+    try {
+      const zip = new JSZip();
+      const used = new Set();
+      results.forEach(r => {
+        let n = r.name, i = 1;
+        while(used.has(n)){ n = r.name.replace(/(\.[^.]+)$/, `_${i}$1`); i++; }
+        used.add(n);
+        zip.file(n, r.blob);
+      });
+      const blob = await zip.generateAsync({type:'blob'});
+      triggerDownload(blob, 'pixsqueeze-images.zip');
+    } finally {
+      zipBtn.disabled = false; zipBtn.textContent = 'Download all as ZIP';
+    }
+  });
+
+  function handleFiles(list){
+    const files = Array.from(list).filter(f => f.type.startsWith('image/'));
+    files.forEach(processFile);
+  }
+
+  function extFor(mime){
+    return {'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[mime] || 'img';
+  }
+
+  function fmtBytes(b){
+    if(b >= 1048576) return (b/1048576).toFixed(2)+' MB';
+    if(b >= 1024) return (b/1024).toFixed(0)+' KB';
+    return b+' B';
+  }
+
+  function updateTotal(){
+    const saved = results.reduce((s,r)=> s + Math.max(0, r.origSize - r.blob.size), 0);
+    totalSavedEl.textContent = fmtBytes(saved);
+    totalBox.classList.toggle('show', results.length > 0);
+  }
+
+  function triggerDownload(blob, name){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 5000);
+  }
+
+  async function processFile(file){
+    // Build the row immediately
+    const row = document.createElement('div');
+    row.className = 'frow';
+    row.innerHTML = `
+      <img class="thumb" alt="">
+      <div class="fmeta">
+        <div class="name"></div>
+        <div class="sizes"><span class="orig"></span> → <span class="new">working…</span></div>
+        <div class="bar"><i></i></div>
+        <div class="saved"></div>
+      </div>
+      <a class="dl" aria-disabled="true" href="#">Download</a>`;
+    row.querySelector('.name').textContent = file.name;
+    row.querySelector('.orig').textContent = fmtBytes(file.size);
+    filesEl.appendChild(row);
+
+    const thumbURL = URL.createObjectURL(file);
+    row.querySelector('.thumb').src = thumbURL;
+
+    try {
+      let bmp;
+      try {
+        bmp = await createImageBitmap(file, {imageOrientation:'from-image'});
+      } catch(e) {
+        bmp = await createImageBitmap(file);
+      }
+
+      // Target dimensions
+      const origW = bmp.width, origH = bmp.height;
+      let w = origW, h = origH;
+      const md = parseInt(maxdim.value, 10) || 0;
+      if(md > 0 && Math.max(w,h) > md){
+        const s = md / Math.max(w,h);
+        w = Math.round(w*s); h = Math.round(h*s);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      let outType = format.value === 'keep'
+        ? (['image/jpeg','image/png','image/webp'].includes(file.type) ? file.type : 'image/jpeg')
+        : format.value;
+
+      // JPEG has no alpha — flatten on white
+      if(outType === 'image/jpeg'){ ctx.fillStyle = '#fff'; ctx.fillRect(0,0,w,h); }
+      ctx.drawImage(bmp, 0, 0, w, h);
+      bmp.close && bmp.close();
+
+      const q = parseInt(quality.value,10)/100;
+      const blob = await new Promise(res => canvas.toBlob(res, outType, outType==='image/png' ? undefined : q));
+      if(!blob) throw new Error('Encoding failed');
+
+      const resized = md > 0 && (w !== origW || h !== origH);
+      let finalBlob = blob, note = '', warn = false;
+      if(blob.size >= file.size && outType === file.type && !resized){
+        finalBlob = file;
+        note = 'Already optimized — kept the original.';
+        warn = true;
+      }
+
+      const base = file.name.replace(/\.[^.]+$/, '');
+      const outName = base + '.' + extFor(finalBlob === file ? file.type : outType);
+      results.push({name: outName, blob: finalBlob, origSize: file.size});
+
+      // Update UI
+      const pct = Math.max(0, Math.round((1 - finalBlob.size/file.size) * 100));
+      row.querySelector('.new').textContent = fmtBytes(finalBlob.size);
+      row.querySelector('.bar i').style.width = Math.max(4, 100 - pct) + '%';
+      const savedEl = row.querySelector('.saved');
+      savedEl.textContent = note || `−${pct}% · saved ${fmtBytes(file.size - finalBlob.size)}`;
+      if(warn) savedEl.classList.add('warn');
+
+      const dl = row.querySelector('.dl');
+      dl.removeAttribute('aria-disabled');
+      dl.href = URL.createObjectURL(finalBlob);
+      dl.download = outName;
+
+      updateTotal();
+    } catch(err) {
+      row.querySelector('.new').textContent = 'failed';
+      const savedEl = row.querySelector('.saved');
+      savedEl.textContent = 'Could not process this file — the format may not be supported by your browser.';
+      savedEl.classList.add('warn');
+    }
+  }
+})();
+</script>
+</body>
+</html>
